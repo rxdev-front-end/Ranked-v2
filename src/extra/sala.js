@@ -40,8 +40,8 @@ function parse(raw) {
   return n[0].length <= 4 ? { pw: n[0] } : null;
 }
 
-async function publish(m, room) {
-  const match = db.matches.get(m.channelId);
+// Embed "Sala Criada" (usado pela detecção de mensagens e pela sala automática).
+function roomPayload(guild, room, match, creator, avatar) {
   const e = render('room').setTimestamp();
   const desc = e.data.description ?? '';
   e.setDescription(`${desc}\n\n${ic('key')} **ID DA SALA**\n\`\`\`\n${room.id}\n\`\`\`\n${ic('lock')} **SENHA**\n\`\`\`\n${room.pw}\n\`\`\``);
@@ -49,14 +49,15 @@ async function publish(m, room) {
     e.addFields(match.teams.map((team, i) => ({ name: `Equipe ${i + 1}`, value: team.map(mention).join('\n'), inline: true })));
     e.addFields({ name: 'Partida', value: `#${match.n} · ${match.mode}` });
   }
-  const icon = m.guild.iconURL?.({ size: 256 });
+  const icon = guild.iconURL?.({ size: 256 });
   if (icon && !e.data.thumbnail) e.setThumbnail(icon);
-  e.setAuthor({ name: `Sala criada por ${m.member?.displayName ?? m.author.username}`, iconURL: m.author.displayAvatarURL?.() });
+  e.setAuthor({ name: `Sala criada por ${creator}`, iconURL: avatar });
   e.setFooter({ text: db.cfg.footer });
-  await m.channel.send({ embeds: [e], components: [row(
+  return { embeds: [e], components: [row(
     btn(`room:id:${room.id}`, 'Copiar ID', ButtonStyle.Success, 'copy'),
-    btn(`room:pw:${room.pw}`, 'Copiar senha', ButtonStyle.Primary, 'lock'))] });
+    btn(`room:pw:${room.pw}`, 'Copiar senha', ButtonStyle.Primary, 'lock'))] };
 }
+const publish = (m, room) => m.channel.send(roomPayload(m.guild, room, db.matches.get(m.channelId), m.member?.displayName ?? m.author.username, m.author.displayAvatarURL?.()));
 
 // Chamado para cada mensagem em canal de sala.
 async function handleRoom(m) {
@@ -74,4 +75,4 @@ async function handleRoom(m) {
   if (db.cfg.roomDeleteOriginal) for (const msg of state.msgs) msg.delete().catch(() => {});
   return true;
 }
-module.exports = { parse, handleRoom };
+module.exports = { parse, handleRoom, roomPayload };
