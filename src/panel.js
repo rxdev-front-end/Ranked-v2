@@ -36,7 +36,7 @@ function view(name, extra) {
     case 'vagas': return vagas.configView();
     case 'calls': {
       const cats = c.calls.categories;
-      e.setTitle('🎙️ Dono da call').setDescription(`**Categorias ativas:** ${cats.map(ch).join(' ') || '`nenhuma`'}\n\nNas calls dessas categorias, o primeiro a entrar vira dono e recebe o painel no chat da call. A seleção substitui a anterior.`);
+      e.setTitle(`${ic('crown')} Dono da call`).setDescription(`**Categorias ativas:** ${cats.map(ch).join(' ') || '`nenhuma`'}\n\nNas calls dessas categorias, o primeiro a entrar vira dono e recebe o painel no chat da call. A seleção substitui a anterior.`);
       const sel = new ChannelSelectMenuBuilder().setCustomId('cfg:callset').setPlaceholder('Escolha as categorias').setChannelTypes([ChannelType.GuildCategory]).setMinValues(1).setMaxValues(10);
       return { embeds: [e], components: [row(sel), row(btn('cfg:callclear', 'Desativar', S.Danger, 'trash'), btn('cfg:go:home', 'Voltar', S.Secondary, 'home'))] };
     }
